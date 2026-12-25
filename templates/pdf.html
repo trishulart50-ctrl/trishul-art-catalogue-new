@@ -1,0 +1,1 @@
+{% extends 'base.html' %}{% block body %}<main><label><a href="/">HOME</a> / {{item.category}}</label><div class="pdfhead"><div><h2>{{item.title}}</h2><p>{{item.category}}</p></div><a class="btn" href="/download/{{item.id}}">Download PDF ↓</a></div><iframe class="viewer" src="/files/{{item.filename}}"></iframe></main>{% endblock %}
