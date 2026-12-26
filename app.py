@@ -30,7 +30,10 @@ def inject(): return {'brand':'TRISHUL ART'}
 def home():
  q=request.args.get('q','').strip()
  with db() as c:
-  cats=c.execute('SELECT c.*,COUNT(p.id) total FROM categories c LEFT JOIN pdfs p ON p.category_id=c.id WHERE (?="" OR c.name LIKE ?) GROUP BY c.id ORDER BY c.name',(q,'%'+q+'%')).fetchall()
+  cats=c.execute('''SELECT c.*,COUNT(p.id) total,
+   (SELECT filename FROM pdfs WHERE category_id=c.id ORDER BY id LIMIT 1) first_pdf
+   FROM categories c LEFT JOIN pdfs p ON p.category_id=c.id
+   WHERE (?="" OR c.name LIKE ?) GROUP BY c.id ORDER BY c.name''',(q,'%'+q+'%')).fetchall()
   latest=c.execute('SELECT p.*,c.name category FROM pdfs p JOIN categories c ON c.id=p.category_id WHERE (?="" OR p.title LIKE ? OR c.name LIKE ?) ORDER BY p.id DESC LIMIT 12',(q,'%'+q+'%','%'+q+'%')).fetchall()
  return render_template('home.html',cats=cats,latest=latest,q=q)
 @app.route('/category/<int:cid>')
